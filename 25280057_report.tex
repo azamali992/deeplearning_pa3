@@ -1,0 +1,150 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{setspace}
+\usepackage{titlesec}
+
+\setstretch{1.1}
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.5em}{}
+
+
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+    {\Large Lahore University of Management Sciences\\[0.3em]}
+    {\Large AI-600 Deep Learning\\[2.0em]}
+    {\LARGE \textbf{Programming Assignment 3 Report}\\[0.6em]}
+    {\large Task 1 and Task 2\\[2.0em]}
+
+    \begin{tabular}{ll}
+        Name: & Azam Ali \\
+        Roll Number: & 25280057 \\
+        Date: & \today \\
+    \end{tabular}
+
+    \vfill
+    
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+\section{Analytical Part (Handwritten Attachments)}
+Before the programming discussion, I am attaching my handwritten analytical responses for Question 1 and Question 3.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{figures/handwritten_q1.jpeg}
+    \caption{Handwritten analytical response for Question 1.}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{figures/handwritten_q3.jpeg}
+    \caption{Handwritten analytical response for Question 3.}
+\end{figure}
+
+\newpage
+
+\section{Task 1: Custom CNNs and Shortcut Learning}
+
+\subsection{Part A: Standard MNIST}
+I trained a small CNN with three convolution layers and two fully connected layers under the assignment constraints. I used a train/validation split from the MNIST training set and evaluated on the official test set. My goal here was to keep the model simple while still getting stable learning behavior.
+
+The learning curves below show how the loss and accuracy changed during training.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.88\textwidth]{figures/fig_01.png}
+    \caption{MNIST training and validation curves from my notebook.}
+\end{figure}
+
+I also visualized the first convolution filters to check whether the first layer learned basic stroke and edge patterns.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.70\textwidth]{figures/fig_02.png}
+    \caption{First-layer convolution filters from my trained MNIST model.}
+\end{figure}
+
+\noindent\textbf{Analytical Question 1.1}\\[0.2em]
+This answer is provided in the handwritten analytical section at the beginning of this report.
+
+\vspace{0.8em}
+
+\noindent\textbf{Analytical Question 1.2}\\[0.2em]
+My answer: From the first-layer filters, I can see small edge- and stroke-like patterns (for example vertical/diagonal transitions and dark-light boundaries). This is what I expect in an early CNN layer on digit images, because the model first learns basic local structures before forming higher-level digit shapes in deeper layers.
+
+\vspace{0.8em}
+
+\subsection{Part B: Colored-MNIST (C-MNIST)}
+For this part, I trained the same small CNN idea with 3-channel input on the biased Colored-MNIST training setup and then tested on both biased and unbiased test environments. I kept the implementation straightforward so I could clearly compare in-distribution and out-of-distribution behavior.
+
+The curves below summarize my biased-training behavior and performance trend.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.88\textwidth]{figures/fig_03.png}
+    \caption{C-MNIST training and biased-test curves from my notebook.}
+\end{figure}
+
+\noindent\textbf{Analytical Question 1.3}\\[0.2em]
+This answer is provided in the handwritten analytical section at the beginning of this report.
+
+\vspace{0.8em}
+
+\noindent\textbf{Analytical Question 1.4}\\[0.2em]
+My proposed strategies:
+\begin{enumerate}
+    \item I would randomize or reassign colors during training so class identity cannot be predicted from color alone.
+    \item I would add grayscale probability and strong color jitter to weaken color as a stable cue.
+    \item I would train with multiple environments (different color-label correlations) and balance them in each batch.
+    \item I would use an invariance-aware objective (for example IRM/group DRO style training) to force features that transfer across environments.
+    \item I would monitor both biased and unbiased validation metrics during training and select checkpoints based on unbiased robustness, not only biased accuracy.
+\end{enumerate}
+
+\section{Task 2: Transfer Learning and Interpretability}
+
+\subsection{Part A: Fine-tuning ResNet-18}
+I used a pretrained ResNet-18 model and replaced its final classification head for STL-10. I froze the backbone and trained only the final layer. This kept training efficient while still using pretrained visual features.
+
+The plot below shows my train/test trend during head fine-tuning.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.88\textwidth]{figures/fig_04.png}
+    \caption{ResNet-18 head fine-tuning curves on STL-10 from my notebook.}
+\end{figure}
+
+\noindent\textbf{Analytical Question 2.1}\\[0.2em]
+My answer: Freezing early layers made transfer learning efficient in my experiment. The pretrained backbone already contains useful generic visual features, so training only the final layer was enough to reach strong STL-10 test accuracy quickly. This reduced computation and lowered overfitting risk compared to full-network training on a relatively small dataset.
+
+\vspace{0.8em}
+
+\subsection{Part B: Visualizing Decisions with GradCAM}
+I generated GradCAM visualizations from the final ResNet-18 model to inspect what regions influenced predictions. I selected both correct and incorrect samples to compare model attention behavior in successful and failed cases.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.90\textwidth]{figures/fig_05.png}
+    \caption{GradCAM visualizations for selected correct and incorrect predictions.}
+\end{figure}
+
+\noindent\textbf{Analytical Question 2.2}\\[0.2em]
+My answer (correct predictions): In the correct examples, GradCAM mainly highlights the object regions (horse body and monkey body/head area), so the model is using meaningful object evidence rather than only background. Some surrounding context is still activated, but the strongest attention is on the target object itself.
+
+\vspace{0.8em}
+
+\noindent\textbf{Analytical Question 2.3}\\[0.2em]
+My answer (wrong predictions): In the wrong examples, attention is either concentrated on ambiguous local parts or spread over context-heavy areas. For truck->car, the model focuses on front vehicle parts that look similar between classes. For dog->horse, the heatmap emphasizes lower body/ground-region cues and does not focus strongly on distinctive dog-face features, which can explain the misclassification.
+
+\vspace{0.8em}
+
+
+\end{document}
